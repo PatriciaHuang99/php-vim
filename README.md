@@ -148,7 +148,14 @@ Edit `keymap.vim` in your `php-vim` folder. If you followed the install instruct
 vim ~/.config/php-vim/keymap.vim
 ```
 
-If you cloned the repo somewhere else, run `vim keymap.vim` from that folder. Add or edit a mapping, save with `:w`, and restart Vim to load it.
+If you cloned the repo somewhere else, run `vim keymap.vim` from that folder. Add or edit a mapping, then save and reload it without restarting Vim:
+
+```vim
+:w
+:source %
+```
+
+Run these commands while editing `keymap.vim`. `%` means the current file, and `:so %` is the shorter version of `:source %`. Restarting Vim also loads your changes.
 
 ### Update your setup
 
