@@ -11,6 +11,9 @@ xnoremap Q <Esc>
 nnoremap <C-s> :w<CR>
 nmap <Leader>s :update<CR>
 
+" Ctrl+Q quits Vim and warns about unsaved edits.
+nnoremap <C-q> :qa<CR>
+
 " Ctrl+Z undoes the last edit in Normal and Insert mode.
 nnoremap <C-z> u
 inoremap <C-z> <C-o>u

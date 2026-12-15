@@ -48,13 +48,13 @@ Use the arrow keys to move the cursor or extend a selection.
 
 ## Save and quit
 
-Press **Esc** or **Shift+Q** for Normal mode, then type a command and press **Enter**.
+Press **Esc** or **Shift+Q** for Normal mode. Use a shortcut directly, or type a command and press **Enter**.
 
-| Command | Action |
+| Shortcut or command | Action |
 |---|---|
-| `:w` | Save the current file |
-| `:q` | Close the current pane |
-| `:qa` | Quit Vim; warns about unsaved edits |
+| Ctrl+S or `:w` | Save the current file |
+| `\x` or `:q` | Close the current pane |
+| Ctrl+Q or `:qa` | Quit Vim; warns about unsaved edits |
 | `:wqa` | Save all files and quit Vim |
 
 ## PHP navigation
