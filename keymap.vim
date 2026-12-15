@@ -1,101 +1,97 @@
-" Editing
+" == Key mappings ==
+
+" Shift+Q acts as Escape in Normal, Insert, and Visual mode.
+nnoremap Q <Esc>
+inoremap Q <Esc>
+xnoremap Q <Esc>
+
+" == Save, undo, and close ==
+
+" Ctrl+S writes the current file. \s writes it if it changed.
 nnoremap <C-s> :w<CR>
-nnoremap <leader>s :update<CR>
+nmap <Leader>s :update<CR>
+
+" Ctrl+Z undoes the last edit in Normal and Insert mode.
 nnoremap <C-z> u
 inoremap <C-z> <C-o>u
+
+" ZZ saves changes and closes the current buffer.
+nmap ZZ :update<CR>:Bd<CR>
+
+" \x closes the current pane.
+nmap <leader>x :q<CR>
+
+" == Select, copy, cut, and paste ==
+
+" Ctrl+A selects the whole file in the active pane.
 nnoremap <C-a> ggVG
 xnoremap <C-a> <Esc>ggVG
-nnoremap zz za
 
-" Clipboard
-function! s:CopyToClipboard() abort
-  if executable('pbcopy')
-    call system('pbcopy', getreg('"'))
-  elseif has('clipboard')
-    call setreg('+', getreg('"'), getregtype('"'))
-  endif
-endfunction
+" Ctrl+C copies the selection to Vim and the Mac clipboard.
+xnoremap <silent> <C-c> y:call system('/usr/bin/pbcopy', getreg('"'))<CR>
 
-xnoremap <silent> <C-c> y:call <SID>CopyToClipboard()<CR>
-xnoremap <silent> <C-x> d:call <SID>CopyToClipboard()<CR>
+" Ctrl+X cuts the selection and copies it to the Mac clipboard.
+xnoremap <silent> <C-x> d:call system('/usr/bin/pbcopy', getreg('"'))<CR>
 
-if executable('pbpaste')
-  nnoremap <silent> <C-v> "=system('pbpaste')<CR>p
-  inoremap <silent> <C-v> <C-r><C-o>=system('pbpaste')<CR>
-elseif has('clipboard')
-  nnoremap <C-v> "+p
-  inoremap <C-v> <C-r><C-o>+
-else
-  nnoremap <C-v> p
-  inoremap <C-v> <C-r><C-o>"
-endif
+" Ctrl+V pastes from the Mac clipboard in Normal and Insert mode.
+nnoremap <silent> <C-v> "=system('/usr/bin/pbpaste')<CR>p
+inoremap <silent> <C-v> <C-r><C-o>=system('/usr/bin/pbpaste')<CR>
 
-" Panes and open files
-" Ctrl+Q or \q quits Vim and warns about unsaved edits.
-nnoremap <C-q> :qa<CR>
-nnoremap <leader>q :qa<CR>
-nnoremap <leader>x :q<CR>
-nnoremap <Tab> :bnext<CR>
-nnoremap <S-Tab> :bprevious<CR>
+" == PHP navigation with Intelephense ==
 
-if exists('g:plugs')
-  nnoremap <leader>e :NERDTreeToggle<CR>
-  nnoremap <leader>d :Bdelete<CR>
-  nnoremap ZZ :update<CR>:Bdelete<CR>
-  nmap <C-l> <Plug>NERDCommenterToggle
-  xmap <C-l> <Plug>NERDCommenterToggle
-endif
-
-" Find plain text in PHP files under the current Git project.
-function! s:SearchPhpText() abort
-  let query = input('Find PHP text: ')
-  if empty(query)
-    return
-  endif
-
-  let root = trim(system('git rev-parse --show-toplevel'))
-  if v:shell_error
-    echo 'Open a Git project with :cd /path/to/project, then search again.'
-    return
-  endif
-
-  let args = ['git', '-C', root, 'grep', '--no-color', '-n', '-I', '-F',
-        \ '--untracked', '--exclude-standard', '-e', query, '--', '*.php',
-        \ ':(exclude)vendor/**', ':(exclude)node_modules/**',
-        \ ':(exclude)tmp/**', ':(exclude)storage/**']
-  let lines = systemlist(join(map(args, 'shellescape(v:val)'), ' '))
-  let status = v:shell_error
-  if status > 1
-    echoerr join(lines, ' ')
-    return
-  endif
-
-  let matches = []
-  for line in lines
-    let parts = matchlist(line, '^\(.\{-}\.php\):\(\d\+\):\(.*\)$')
-    if !empty(parts)
-      call add(matches, {'filename': root . '/' . parts[1],
-            \ 'lnum': str2nr(parts[2]), 'text': parts[3]})
-    endif
-  endfor
-
-  call setqflist([], ' ', {'title': 'PHP search: ' . query, 'items': matches})
-  if empty(matches)
-    cclose
-    echo 'No PHP matches for ' . query
-  else
-    copen
-  endif
-endfunction
-
-nnoremap <C-f> :call <SID>SearchPhpText()<CR>
-nnoremap <leader>f :call <SID>SearchPhpText()<CR>
-
-" PHP navigation with Intelephense
 augroup php_navigation
   autocmd!
-  if exists('g:plugs')
-    autocmd FileType php nmap <buffer> <C-d> <Plug>(lsp-definition)
-    autocmd FileType php nmap <buffer> <C-k> <Plug>(lsp-hover)
-  endif
+
+  " Ctrl+D jumps to the definition under the cursor.
+  autocmd FileType php nmap <buffer> <C-d> <Plug>(lsp-definition)
+
+  " Ctrl+K shows the signature and any available documentation.
+  autocmd FileType php nmap <buffer> <C-k> <Plug>(lsp-hover)
 augroup END
+
+" == Other project shortcuts ==
+
+" zz opens or closes the fold under the cursor.
+nnoremap zz za
+
+" \m removes main, saves open files, and builds using the Makefile.
+nmap <Leader>m :!rm -rf main<CR>:wa<CR>:make<CR>:cw<CR>
+
+" \o opens the current file and line on GitHub in your browser.
+nnoremap <leader>o :!echo `git url`/blob/`git rev-parse --abbrev-ref HEAD`/%\#L<C-R>=line('.')<CR> \| xargs open<CR><CR>
+
+" \f searches for text across PHP files in app/.
+function! SearchPhpText() abort
+  let text = input('Find PHP text: ')
+  if empty(text)
+    return
+  endif
+  execute 'vimgrep /\V' . escape(text, '\/') . '/j app/**/*.php'
+  copen
+endfunction
+
+nnoremap <leader>f :call SearchPhpText()<CR>
+
+" Ctrl+F searches text across PHP files in app/.
+nnoremap <C-f> :call SearchPhpText()<CR>
+
+" == ssarcandy-vim README shortcuts ==
+"
+" | Keys | Mode | Function | Note |
+" |------|------|----------|------|
+" | \s | Normal | Save current file | Writes if changed |
+" | Tab | Normal | Next open file | |
+" | Backtick | Normal | Previous open file | |
+" | \d | Normal | Close current file | Warns about unsaved edits |
+" | \x | Normal | Close current pane | |
+" | Ctrl+L | Normal/Insert | Toggle comments | |
+" | Ctrl+M | Normal | Show or hide NERDTree | |
+" | Ctrl+W, then w | Normal | Switch to next pane | |
+" | \m | Normal | Build project | Requires Makefile, removes main first |
+" | :!./a.out | Command line | Run a.out | Uses current directory |
+" | Ctrl+T | Normal | Open Taglist | C/C++ |
+" | Ctrl+P | Normal | Find a file by name | Opens CtrlP |
+" | = | Normal | Align = and : | JavaScript |
+" | q | Error list | Close the JSHint error list | JavaScript |
+" | F9 | Normal/Insert | Next JSHint error | JavaScript |
+" | F7 | Normal/Insert | Previous JSHint error | JavaScript |
