@@ -34,6 +34,15 @@ In Terminal, replace the example path with the path to the file you want to open
 vim /path/to/your/project/file.php
 ```
 
+Or go to your project directory first, then open a file:
+
+```sh
+cd /path/to/your/project
+vim file.php
+```
+
+To open Vim with the project’s file tree, run `vim` without a filename after changing directory.
+
 ### Enable PHP navigation
 
 1. Start Vim from your PHP project folder and open a `.php` file.
