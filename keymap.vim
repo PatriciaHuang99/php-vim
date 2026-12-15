@@ -31,6 +31,9 @@ else
 endif
 
 " Panes and open files
+" Ctrl+Q or \q quits Vim and warns about unsaved edits.
+nnoremap <C-q> :qa<CR>
+nnoremap <leader>q :qa<CR>
 nnoremap <leader>x :q<CR>
 nnoremap <Tab> :bnext<CR>
 nnoremap <S-Tab> :bprevious<CR>

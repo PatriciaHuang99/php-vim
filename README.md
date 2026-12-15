@@ -9,7 +9,7 @@ Requires Git, `curl`, and a full Vim build with job, channel, and Quickfix suppo
 Run these in Terminal on a new laptop.
 
 ```sh
-git clone https://github.com/weijuhuang/php-vim.git ~/.config/php-vim
+git clone https://github.com/PatriciaHuang99/php-vim.git ~/.config/php-vim
 cd ~/.config/php-vim
 ./install.sh
 ```
@@ -25,6 +25,14 @@ vim -Nu ~/.config/php-vim/vimrc
 ```
 
 To use Apple’s Git for downloads on macOS, run `PHP_VIM_BIN="$(command -v vim)" PATH="/usr/bin:$PATH" ./install.sh --no-link`. To make this your default setup later, move your existing `~/.vimrc` to a backup path and run `./install.sh`.
+
+## Start Vim
+
+In Terminal, replace the example path with the path to the file you want to open.
+
+```sh
+vim /path/to/your/project/file.php
+```
 
 ### Enable PHP navigation
 
@@ -42,6 +50,7 @@ Press **Esc** for Normal mode. For a key sequence such as **`\` then `e`**, pres
 |---|---|---|---|
 | Ctrl+S | Normal | Save the current file | `:w` also works. |
 | `\s` | Normal | Save the current file if it changed | |
+| Ctrl+Q or `\q` | Normal | Quit Vim | Warns about unsaved edits. |
 | Ctrl+Z | Normal/Insert | Undo the last edit | |
 | Ctrl+A | Normal/Visual | Select the whole file | Uses the file in the active pane. |
 | `v` / `V` | Normal | Start a character / whole-line selection | Extend it with the arrow keys. |
@@ -75,7 +84,7 @@ Press **Esc** for Normal mode. For a key sequence such as **`\` then `e`**, pres
 
 Select text with **`v`** or whole lines with **`V`**, then press **Ctrl+C**. Paste into another Mac app with **Cmd+V**. This uses `pbcopy` and `pbpaste` on macOS. Other Vim builds use the system clipboard when they include clipboard support. Vim’s own copy and paste buffer is also available with `y` and `p`.
 
-If Ctrl+S pauses output in your terminal, press **Ctrl+Q** to resume or use **`\s`** to save.
+If your terminal uses Ctrl+S and Ctrl+Q to pause and resume output, use **`\s`** to save and **`\q`** to quit Vim.
 
 ## Included plugins
 
@@ -93,7 +102,19 @@ If Ctrl+S pauses output in your terminal, press **Ctrl+Q** to resume or use **`\
 
 ## Customize or update
 
-Edit `keymap.vim` for shortcuts and `vimrc` for plugins and settings. Save and restart Vim to apply changes. To update the checked-out config, run `git pull` from this repo. To update the installed plugins, run `:PlugUpdate` inside Vim.
+### Customize keyboard shortcuts
+
+Edit `keymap.vim` in your `php-vim` folder. If you followed the install instructions above, open it from Terminal with:
+
+```sh
+vim ~/.config/php-vim/keymap.vim
+```
+
+If you cloned the repo somewhere else, run `vim keymap.vim` from that folder. Add or edit a mapping, save with `:w`, and restart Vim to load it.
+
+### Update your setup
+
+Edit `vimrc` for plugins and settings. To update the repo, run `git pull` from your `php-vim` folder. To update the installed plugins, run `:PlugUpdate` inside Vim.
 
 ## Credits
 
